@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE Exam Trainer – Ôn thi Requirements Engineering</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2742;--text:#edf2ff;--muted:#aab6d3;--accent:#7c9cff;--good:#36d399;--bad:#ff7185;--line:#2b3858}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1b2c52 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:28px 18px 50px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:0 0 8px}.sub{color:var(--muted);margin:0}
+.pill{border:1px solid var(--line);background:#121b30;border-radius:999px;padding:8px 13px;color:#dbe5ff;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.stat,.card{background:linear-gradient(145deg,var(--panel),#111a2e);border:1px solid var(--line);border-radius:18px}
+.stat{padding:13px 16px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:22px}
+.card{padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px #0003}
+.progress{height:8px;background:#26324d;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,#6c8cff,#49d8c1);transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;gap:10px;flex-wrap:wrap}
+h2{font-size:clamp(20px,3vw,27px);line-height:1.35;margin:15px 0 22px}
+textarea{width:100%;min-height:125px;resize:vertical;background:#0c1427;border:1px solid #344365;border-radius:13px;color:var(--text);padding:15px;font:16px/1.5 inherit;outline:none}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff22}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+button{border:0;border-radius:11px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.primary{background:var(--accent);color:#091126}.secondary{background:#293653;color:#e7edff;border:1px solid #3a496b}.success{background:#174c43;color:#c9fff0}.warn{background:#4b2c3a;color:#ffdbe2}
+.feedback{display:none;margin-top:18px;padding:15px;border-radius:13px;border:1px solid var(--line);background:#101a2e}
+.feedback.good{display:block;border-color:#247c66;background:#10342f}.feedback.bad{display:block;border-color:#8b4051;background:#351c2a}
+.feedback h3{margin:0 0 6px;font-size:16px}.answer{color:#dce6ff;margin:8px 0 0}.vi{color:var(--muted);font-size:14px;margin-top:8px}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.mode{display:flex;gap:8px;flex-wrap:wrap}.mode button{padding:8px 12px}
+.list{margin-top:22px;display:flex;gap:7px;flex-wrap:wrap}.dot{width:31px;height:31px;border-radius:9px;background:#26324d;color:#dbe5ff;padding:0}.dot.current{outline:2px solid var(--accent);background:#334a80}.dot.done{background:#17614f}
+.note{color:var(--muted);font-size:13px;margin-top:20px}
+@media(max-width:600px){.stats{gap:8px}.stat{padding:10px}.stat strong{font-size:18px}.wrap{padding:20px 13px 35px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>RE Exam Trainer</h1><p class="sub">12 câu Requirements Engineering · Luyện gõ đáp án bằng tiếng Anh</p></div>
+    <div class="pill">🎯 Mục tiêu: thi lúc 18:00</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Câu hiện tại</small><strong id="count">1 / 12</strong></div>
+    <div class="stat"><small>Trả lời đạt</small><strong id="score">0 / 12</strong></div>
+    <div class="stat"><small>Độ chính xác gần nhất</small><strong id="accuracy">—</strong></div>
+  </div>
+  <div class="card">
+    <div class="qmeta"><span id="category">Question 1</span><span id="status">Chưa trả lời</span></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <h2 id="question"></h2>
+    <textarea id="response" placeholder="Type your answer in English here..."></textarea>
+    <div class="actions">
+      <button class="primary" id="check">✓ Check answer</button>
+      <button class="secondary" id="show">Show answer</button>
+      <button class="secondary" id="hint">Hint</button>
+      <button class="warn" id="clear">Clear</button>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="bottom">
+      <div class="mode">
+        <button class="secondary" id="prev">← Previous</button>
+        <button class="primary" id="next">Next →</button>
+        <button class="secondary" id="random">↻ Random</button>
+      </div>
+      <button class="success" id="review">Review all answers</button>
+    </div>
+    <div class="list" id="dots"></div>
+  </div>
+  <p class="note">Mẹo ôn nhanh: tự gõ câu trả lời trước, sau đó bấm <b>Check answer</b>. Công cụ chấm theo các ý chính, không bắt buộc phải giống từng dấu câu. Hãy học câu trả lời mẫu để diễn đạt trọn ý trong bài thi.</p>
+</div>
+<script>
+const questions = [
+{q:"1. What type of requirement is this? “Gold members get 10% discount for orders above 2,000,000 VND.”",a:"It is a Business Rule because it defines a condition and a discount policy for eligible orders.",vi:"Đây là Business Rule (quy tắc nghiệp vụ) vì nó quy định điều kiện và chính sách giảm giá cho đơn hàng đủ điều kiện.",keys:[["business rule"],["condition","eligible"],["discount","policy"]],hint:"It defines a company policy about who receives a discount."},
+{q:"2. List three types of stakeholders.",a:"Three types are end-users, customers or clients, and developers or software engineers.",vi:"Ba nhóm: người dùng cuối, khách hàng/đối tác đặt hàng và nhà phát triển/kỹ sư phần mềm.",keys:[["end-users","end users"],["customers","clients"],["developers","software engineers"]],hint:"Think of the people who use, request, and build the system."},
+{q:"3. When do two Use Cases have an <<extend>> relationship?",a:"When a base Use Case is optionally or conditionally augmented by another Use Case at a specific extension point.",vi:"Khi Use Case mở rộng bổ sung hành vi tùy chọn hoặc có điều kiện cho Use Case cơ sở tại một điểm mở rộng cụ thể.",keys:[["base use case"],["optionally","optional","conditionally","conditional"],["extension point"]],hint:"Remember: optional/conditional behavior + base use case + extension point."},
+{q:"4. What three skills must engineers combine to uncover requirements?",a:"Communication skills, analytical and problem-solving skills, and domain knowledge or observation skills.",vi:"Kỹ năng giao tiếp; phân tích và giải quyết vấn đề; kiến thức lĩnh vực hoặc kỹ năng quan sát.",keys:[["communication"],["analytical","analysis"],["problem-solving","problem solving"],["domain knowledge","observation"]],hint:"Talk to people, analyze information, and understand the business domain."},
+{q:"5. What is the major cause of software project failures?",a:"Poor requirements engineering, such as incomplete, ambiguous, or poorly managed requirements.",vi:"Requirements Engineering kém: yêu cầu thiếu, mơ hồ hoặc không được quản lý tốt.",keys:[["poor requirements engineering"],["incomplete"],["ambiguous"],["poorly managed","not managed"]],hint:"The problem often starts before coding: requirements are unclear or incomplete."},
+{q:"6. What is the role of the Software Requirements Specification (SRS) in software development?",a:"The SRS is an official agreement and blueprint between the client and the development team. It documents functional and non-functional requirements and guides design, implementation, and testing.",vi:"SRS là tài liệu đặc tả và cơ sở thống nhất giữa khách hàng với nhóm phát triển; mô tả yêu cầu chức năng/phi chức năng, định hướng thiết kế, triển khai và kiểm thử.",keys:[["official agreement","agreement"],["blueprint","specification"],["functional"],["non-functional","nonfunctional"],["design"],["implementation"],["testing"]],hint:"It is the shared document that guides the team from design through testing."},
+{q:"7. List three elements of a sequence diagram.",a:"Actors or objects (lifelines), messages, and activation bars.",vi:"Đối tượng/tác nhân (lifelines), thông điệp (messages) và thanh kích hoạt (activation bars).",keys:[["actors","objects","lifelines"],["messages","message"],["activation bars","activation bar"]],hint:"Who participates, what is sent, and when an object is active."},
+{q:"8. What is the benefit of using Use Case diagrams in requirements engineering?",a:"They visualize the system scope, external actors, and the main functions the system provides, making the system easier for technical and non-technical stakeholders to understand.",vi:"Sơ đồ Use Case thể hiện phạm vi hệ thống, tác nhân bên ngoài và chức năng chính; giúp cả người kỹ thuật lẫn không chuyên dễ hiểu.",keys:[["system scope","scope"],["external actors","actors"],["main functions","functions"],["understand","visualize","visualise"]],hint:"Think: scope + actors + system functions + easy communication."},
+{q:"9. What can we learn by asking “How” and “Who” when collecting requirements?",a:"“Who” identifies stakeholders, users or actors, and people responsible for tasks. “How” reveals current workflows, processes, and how users interact with the system.",vi:"Who xác định các bên liên quan, người dùng/tác nhân và người chịu trách nhiệm. How tìm hiểu quy trình hiện tại và cách người dùng tương tác với hệ thống.",keys:[["who"],["stakeholders"],["users","actors"],["how"],["workflows","processes"],["interact"]],hint:"WHO = people and responsibilities. HOW = process and interaction."},
+{q:"10. In a Use Case Diagram, when do we use the <<extend>> relationship?",a:"We use <<extend>> to add optional, alternative, or conditional behavior to a base Use Case without changing the base Use Case itself.",vi:"Dùng extend để bổ sung hành vi tùy chọn, thay thế hoặc có điều kiện cho Use Case cơ sở mà không sửa đổi Use Case cơ sở.",keys:[["optional","optionally"],["alternative"],["conditional","conditionally"],["base use case"],["without changing","without modifying","does not change"]],hint:"Optional/alternative/conditional behavior; the base use case remains independent."},
+{q:"11. Why is defining the scope of a software project important?",a:"It defines what is included and excluded, prevents scope creep, and supports accurate estimates of time, budget, and resources.",vi:"Xác định rõ những gì nằm trong/ngoài dự án, ngăn scope creep và giúp ước lượng chính xác thời gian, ngân sách, nguồn lực.",keys:[["included","include"],["excluded","exclude"],["scope creep","prevent"],["time"],["budget"],["resources"]],hint:"Boundaries, prevent uncontrolled expansion, estimate the project."},
+{q:"12. Why is it important to prioritize quality attributes in requirements engineering?",a:"Because quality attributes can conflict and resources are limited. Prioritization focuses effort on critical goals and guides architectural trade-offs.",vi:"Vì các thuộc tính chất lượng có thể xung đột và nguồn lực có hạn. Ưu tiên giúp tập trung vào mục tiêu quan trọng và định hướng đánh đổi kiến trúc.",keys:[["conflict","conflicting"],["resources are limited","limited resources"],["prioritization","prioritize"],["critical goals","critical"],["architectural trade-offs","trade-offs","tradeoffs"]],hint:"Quality attributes may conflict; resources are limited; architecture needs trade-offs."}
+];
+let current=0, passed=new Set(), attempts={}, revealed=new Set();
+const $=id=>document.getElementById(id);
+function norm(s){return s.toLowerCase().replace(/&/g,"and").replace(/[“”"’']/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim()}
+function hasAny(text, options){return options.some(x=>text.includes(norm(x)))}
+function render(){
+ const item=questions[current]; $("count").textContent=`${current+1} / ${questions.length}`;$("score").textContent=`${passed.size} / ${questions.length}`;
+ $("category").textContent=`Question ${current+1}`;$("question").textContent=item.q;$("response").value=attempts[current]||"";
+ $("status").textContent=passed.has(current)?"✓ Đã đạt":revealed.has(current)?"Đã xem đáp án":"Chưa trả lời";
+ $("bar").style.width=((current+1)/questions.length*100)+"%";
+ $("feedback").className="feedback";$("feedback").innerHTML="";
+ $("prev").disabled=current===0;$("next").textContent=current===questions.length-1?"Finish ✓":"Next →";
+ $("dots").innerHTML=questions.map((_,i)=>`<button class="dot ${i===current?'current':''} ${passed.has(i)?'done':''}" data-i="${i}" title="Question ${i+1}">${i+1}</button>`).join("");
+ document.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{save();current=+b.dataset.i;render()});
+}
+function save(){attempts[current]=$("response").value}
+function evaluate(){
+ save();const item=questions[current],typed=norm(attempts[current]||"");
+ if(!typed){showFeedback(false,"Type your answer first, then check it.");return}
+ const matched=item.keys.filter(group=>hasAny(typed,group)).length;
+ const ratio=matched/item.keys.length;const percent=Math.round(ratio*100);$("accuracy").textContent=percent+"%";
+ const ok=ratio>=.72;
+ if(ok)passed.add(current);
+ showFeedback(ok,ok?`Good job! You included the main ideas (${matched}/${item.keys.length}).`:`Not quite yet — you included ${matched}/${item.keys.length} key ideas. Read the model answer and try again.`);
+}
+function showFeedback(ok,msg){
+ const f=$("feedback");f.className="feedback "+(ok?"good":"bad");
+ f.innerHTML=`<h3>${ok?"✓ Correct enough":"↻ Keep practicing"}</h3><div>${msg}</div><p class="answer"><b>Model answer:</b> ${questions[current].a}</p><div class="vi">${questions[current].vi}</div>`;
+ $("score").textContent=`${passed.size} / ${questions.length}`;$("status").textContent=ok?"✓ Đã đạt":"Cần ôn lại";
+}
+$("check").onclick=evaluate;
+$("show").onclick=()=>{revealed.add(current);showFeedback(true,"Study this answer, then hide it and try typing it from memory.");$("status").textContent="Đã xem đáp án"};
+$("hint").onclick=()=>{const f=$("feedback");f.className="feedback";f.style.display="block";f.innerHTML=`<h3>💡 Hint</h3>${questions[current].hint}`};
+$("clear").onclick=()=>{$("response").value="";attempts[current]="";$("feedback").className="feedback";$("response").focus()};
+$("response").addEventListener("input",save);
+$("prev").onclick=()=>{save();if(current>0)current--;render()};
+$("next").onclick=()=>{save();if(current<questions.length-1){current++;render()}else{$("feedback").className="feedback good";$("feedback").innerHTML=`<h3>🎉 You finished all 12 questions!</h3>You passed ${passed.size} out of 12. Review the questions marked in green.`}};
+$("random").onclick=()=>{save();let n;do{n=Math.floor(Math.random()*questions.length)}while(n===current&&questions.length>1);current=n;render()};
+$("review").onclick=()=>{save();const f=$("feedback");f.className="feedback";f.innerHTML="<h3>Answer sheet – 12 câu</h3>"+questions.map((x,i)=>`<p><b>${i+1}. ${x.q.replace(/^\d+\.\s*/,"")}</b><br>${x.a}<br><span class='vi'>${x.vi}</span></p>`).join("<hr style='border-color:#2b3858'>");f.style.display="block";f.scrollIntoView({behavior:"smooth",block:"nearest"})};
+render();
+</script>
+</body>
+</html>
